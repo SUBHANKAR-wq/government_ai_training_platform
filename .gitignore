@@ -1,0 +1,9 @@
+# GovAI Productivity Assistant — Git Repository
+
+node_modules/
+dist/
+.env
+*.log
+uploads/
+.DS_Store
+Thumbs.db

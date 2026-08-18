@@ -1,0 +1,32 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans:wght@400;500;600&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-gov-bg text-gov-charcoal;
+    font-family: 'Inter', 'Noto Sans', sans-serif;
+  }
+}
+
+@layer components {
+  .gov-card {
+    @apply bg-white rounded-lg border border-gov-border shadow-gov;
+  }
+  .gov-btn-primary {
+    @apply bg-gov-navy text-white px-4 py-2 rounded-md font-medium hover:bg-gov-navy-light transition-colors;
+  }
+  .gov-btn-secondary {
+    @apply bg-white text-gov-navy border border-gov-navy px-4 py-2 rounded-md font-medium hover:bg-gov-bg transition-colors;
+  }
+  .gov-btn-accent {
+    @apply bg-gov-saffron text-white px-4 py-2 rounded-md font-medium hover:bg-gov-saffron-light transition-colors;
+  }
+  .gov-input {
+    @apply w-full px-3 py-2 border border-gov-border rounded-md focus:outline-none focus:ring-2 focus:ring-gov-navy focus:border-transparent bg-white;
+  }
+  .gov-label {
+    @apply block text-sm font-medium text-gov-charcoal mb-1;
+  }
+}
