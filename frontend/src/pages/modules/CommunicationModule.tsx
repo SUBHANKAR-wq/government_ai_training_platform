@@ -81,7 +81,11 @@ export function CommunicationModule() {
       setFormData(response.data);
       toast.success('Successfully extracted details from document');
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Failed to extract meeting details from document');
+      const serverMessage = err.response?.data?.message || err.response?.data?.error;
+      const errorMsg = typeof serverMessage === 'object'
+        ? (serverMessage.message || JSON.stringify(serverMessage))
+        : (serverMessage || 'Failed to extract meeting details from document');
+      setError(errorMsg);
       toast.error('Extraction failed');
     } finally {
       setIsExtracting(false);
@@ -100,7 +104,11 @@ export function CommunicationModule() {
       setFormData(response.data);
       toast.success('Successfully extracted details from pasted text');
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Failed to extract meeting details from pasted text');
+      const serverMessage = err.response?.data?.message || err.response?.data?.error;
+      const errorMsg = typeof serverMessage === 'object'
+        ? (serverMessage.message || JSON.stringify(serverMessage))
+        : (serverMessage || 'Failed to extract meeting details from pasted text');
+      setError(errorMsg);
       toast.error('Extraction failed');
     } finally {
       setIsExtracting(false);

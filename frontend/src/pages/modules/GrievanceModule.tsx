@@ -91,7 +91,11 @@ export function GrievanceModule() {
         toast.error('Could not identify any complaints in the document');
       }
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Failed to extract complaints from document');
+      const serverMessage = err.response?.data?.message || err.response?.data?.error;
+      const errorMsg = typeof serverMessage === 'object'
+        ? (serverMessage.message || JSON.stringify(serverMessage))
+        : (serverMessage || 'Failed to extract complaints from document');
+      setError(errorMsg);
       toast.error('Extraction failed');
     } finally {
       setIsExtracting(false);
@@ -114,7 +118,11 @@ export function GrievanceModule() {
         toast.error('Could not identify any complaints in the pasted text');
       }
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Failed to extract complaints from pasted text');
+      const serverMessage = err.response?.data?.message || err.response?.data?.error;
+      const errorMsg = typeof serverMessage === 'object'
+        ? (serverMessage.message || JSON.stringify(serverMessage))
+        : (serverMessage || 'Failed to extract complaints from pasted text');
+      setError(errorMsg);
       toast.error('Extraction failed');
     } finally {
       setIsExtracting(false);
