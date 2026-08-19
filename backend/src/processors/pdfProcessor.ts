@@ -1,5 +1,5 @@
 import fs from 'fs';
-import pdfParse from 'pdf-parse';
+const pdfParse = require('pdf-parse-fork');
 
 export async function processPdf(filePath: string): Promise<string> {
   const dataBuffer = fs.readFileSync(filePath);

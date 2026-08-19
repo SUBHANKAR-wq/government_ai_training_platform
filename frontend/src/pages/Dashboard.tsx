@@ -21,23 +21,41 @@ export function Dashboard() {
           <div className="absolute top-0 right-0 opacity-10 transform translate-x-1/3 -translate-y-1/4">
             <Shield className="w-96 h-96" />
           </div>
-          <div className="relative z-10 max-w-3xl">
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4 leading-tight">
-              Transform Routine Government Work with AI
-            </h1>
-            <p className="text-lg text-blue-100 mb-6 max-w-2xl">
-              Learn how AI can assist with drafting, summarization, grievance handling and data analysis.
-            </p>
-            <div className="bg-white/10 backdrop-blur-sm border border-white/20 p-4 rounded-lg mb-8 text-sm leading-relaxed max-w-2xl">
-              AI is not here to replace administrative judgment. It is here to reduce repetitive work, organize information and help officers focus on decisions that require human judgment.
+          <div className="relative z-10">
+            {/* AIPNT Branding Bar */}
+            <div className="flex items-center gap-4 mb-8 pb-6 border-b border-white/20">
+              <div className="bg-white rounded-xl p-2 shadow-lg flex-shrink-0">
+                <img
+                  src="/aipnt-logo.png"
+                  alt="AIPNT Technologies Private Limited"
+                  className="w-14 h-14 object-contain"
+                />
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-blue-300 uppercase tracking-widest mb-0.5">Presented by</p>
+                <p className="text-lg font-bold text-white leading-tight">AIPNT Technologies Private Limited</p>
+                <p className="text-sm text-blue-200">AI-Powered Solutions for Smarter Governance</p>
+              </div>
             </div>
-            <Link 
-              to="/communication" 
-              className="inline-flex items-center gap-2 bg-gov-saffron hover:bg-gov-saffron-light text-gov-navy font-bold px-6 py-3 rounded-lg transition-colors shadow-lg"
-            >
-              Start Training
-              <ArrowRight className="w-5 h-5" />
-            </Link>
+
+            <div className="max-w-3xl">
+              <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4 leading-tight">
+                Transform Routine Government Work with AI
+              </h1>
+              <p className="text-lg text-blue-100 mb-6 max-w-2xl">
+                Learn how AI can assist with drafting, summarization, grievance handling and data analysis.
+              </p>
+              <div className="bg-white/10 backdrop-blur-sm border border-white/20 p-4 rounded-lg mb-8 text-sm leading-relaxed max-w-2xl">
+                AI is not here to replace administrative judgment. It is here to reduce repetitive work, organize information and help officers focus on decisions that require human judgment.
+              </div>
+              <Link
+                to="/communication"
+                className="inline-flex items-center gap-2 bg-gov-saffron hover:bg-gov-saffron-light text-gov-navy font-bold px-6 py-3 rounded-lg transition-colors shadow-lg"
+              >
+                Start Training
+                <ArrowRight className="w-5 h-5" />
+              </Link>
+            </div>
           </div>
         </div>
         

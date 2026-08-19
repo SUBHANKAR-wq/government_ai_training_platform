@@ -509,4 +509,61 @@ Grievance Redressal Cell
       }
     };
   }
+
+  async extractCommunicationMetadata(text: string): Promise<any> {
+    // Simple heuristic parser for Mock mode
+    const t = text.toLowerCase();
+    const department = text.match(/(office of the [^,.\n]+|department of [^,.\n]+|sub-collector, [^,.\n]+)/i)?.[0] || 'Office of the District Collector';
+    const title = text.match(/(subject|title|about|meeting on):\s*([^\n]+)/i)?.[2] || 'Quarterly Review Meeting on Departmental Operations';
+    
+    // Heuristic date matching
+    const dateMatch = text.match(/(\d{4}-\d{2}-\d{2}|\d{1,2}[a-z]* (?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{4})/i);
+    const date = dateMatch ? dateMatch[0] : '2024-11-15';
+    
+    return {
+      departmentName: department,
+      meetingTitle: title,
+      meetingDate: date,
+      meetingTime: '11:00 AM',
+      venue: 'Conference Hall, Collectorate Main Building',
+      chairperson: 'District Collector / Sub-Collector',
+      participants: 'All Heads of Offices, Line Department Officers, Nodal Officers',
+      meetingPurpose: text.length > 50 ? text.substring(0, 150) + '...' : 'To discuss and review the progress of active files, redress public grievances, and outline next-quarter targets.',
+      keyTopics: 'Pending Grievances, Budget Utilization, File Disposal Rate, Infrastructure Projects',
+      instructions: 'All departments must bring their updated progress reports up to the preceding working day.',
+      additionalInfo: 'Any department failing to attend or present will be subject to administrative review.'
+    };
+  }
+
+  async extractComplaints(text: string): Promise<Complaint[]> {
+    // Look for lines containing numbers or bullet points
+    const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 10);
+    const complaints: Complaint[] = [];
+    
+    // Attempt to extract complaints by matching lines
+    lines.forEach((line, index) => {
+      if (complaints.length >= 5) return;
+      if (line.toLowerCase().includes('complaint') || line.toLowerCase().includes('grievance') || line.toLowerCase().includes('issue') || line.toLowerCase().includes('road') || line.toLowerCase().includes('water') || line.toLowerCase().includes('pension') || line.toLowerCase().includes('delay')) {
+        complaints.push({
+          id: `GR-EXT-${100 + index}`,
+          text: line,
+          status: 'Open',
+          dateReceived: new Date().toISOString().split('T')[0]
+        });
+      }
+    });
+
+    // Fallback if no matching lines found
+    if (complaints.length === 0) {
+      complaints.push({
+        id: 'GR-EXT-101',
+        text: text.length > 200 ? text.substring(0, 200) + '...' : text,
+        status: 'Open',
+        dateReceived: new Date().toISOString().split('T')[0]
+      });
+    }
+
+    return complaints;
+  }
 }
+

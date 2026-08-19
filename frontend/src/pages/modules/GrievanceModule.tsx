@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { 
   BarChart, Bar, PieChart, Pie, Cell, ResponsiveContainer, XAxis, YAxis, Tooltip as RechartsTooltip, Legend
 } from 'recharts';
-import { Trash2, Plus, AlertCircle, FileText, CheckCircle, Clock } from 'lucide-react';
+import { Trash2, Plus, AlertCircle, FileText, CheckCircle, Clock, Upload } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 
 import { ModuleHeader } from '../../components/common/ModuleHeader';
@@ -67,11 +67,58 @@ export function GrievanceModule() {
   const [selectedResultIndex, setSelectedResultIndex] = useState<number>(0);
   const [error, setError] = useState<string | null>(null);
   const [activeResultTab, setActiveResultTab] = useState<'overview' | 'response' | 'actions'>('overview');
+  const [isExtracting, setIsExtracting] = useState(false);
+  const [inputMethod, setInputMethod] = useState<'upload' | 'paste'>('upload');
+  const [pastedText, setPastedText] = useState('');
 
   const handleAddComplaint = () => {
     if (complaints.length >= 5) return;
     const newId = `GR-${new Date().getFullYear()}-${String(complaints.length + 1).padStart(3, '0')}`;
     setComplaints([...complaints, { id: newId, text: '', category: '', dateReceived: '', status: 'Open', location: '', additionalInfo: '' }]);
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsExtracting(true);
+    setError(null);
+    try {
+      const response = await grievanceAPI.extract(file);
+      if (Array.isArray(response.data) && response.data.length > 0) {
+        setComplaints(response.data);
+        toast.success(`Successfully extracted ${response.data.length} complaints`);
+      } else {
+        toast.error('Could not identify any complaints in the document');
+      }
+    } catch (err: any) {
+      setError(err.response?.data?.error || 'Failed to extract complaints from document');
+      toast.error('Extraction failed');
+    } finally {
+      setIsExtracting(false);
+    }
+  };
+
+  const handleExtractText = async () => {
+    if (!pastedText.trim()) {
+      toast.error('Please paste some text to extract');
+      return;
+    }
+    setIsExtracting(true);
+    setError(null);
+    try {
+      const response = await grievanceAPI.extractText(pastedText);
+      if (Array.isArray(response.data) && response.data.length > 0) {
+        setComplaints(response.data);
+        toast.success(`Successfully extracted ${response.data.length} complaints from pasted text`);
+      } else {
+        toast.error('Could not identify any complaints in the pasted text');
+      }
+    } catch (err: any) {
+      setError(err.response?.data?.error || 'Failed to extract complaints from pasted text');
+      toast.error('Extraction failed');
+    } finally {
+      setIsExtracting(false);
+    }
   };
 
   const handleRemoveComplaint = (index: number) => {
@@ -180,9 +227,70 @@ export function GrievanceModule() {
 
           {!results && !isLoading && (
             <div className="space-y-6">
+              {/* Input Method Selector */}
+              <div className="flex border-b border-gray-200">
+                <button 
+                  type="button"
+                  onClick={() => setInputMethod('upload')} 
+                  className={`px-4 py-2 font-medium text-sm transition-colors ${inputMethod === 'upload' ? 'text-gov-navy border-b-2 border-gov-navy' : 'text-gray-500 hover:text-gray-700'}`}
+                >
+                  Upload File
+                </button>
+                <button 
+                  type="button"
+                  onClick={() => setInputMethod('paste')} 
+                  className={`px-4 py-2 font-medium text-sm transition-colors ${inputMethod === 'paste' ? 'text-gov-navy border-b-2 border-gov-navy' : 'text-gray-500 hover:text-gray-700'}`}
+                >
+                  Paste Text
+                </button>
+              </div>
+
+              {inputMethod === 'upload' ? (
+                <div className="border-2 border-dashed border-gray-300 hover:border-gov-navy bg-gray-50 rounded-lg p-4 text-center transition-colors relative">
+                  <input
+                    type="file"
+                    accept=".pdf,.docx,.txt"
+                    onChange={handleFileUpload}
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    disabled={isExtracting}
+                  />
+                  <div className="flex flex-col items-center justify-center space-y-1">
+                    <Upload className="w-8 h-8 text-gray-400" />
+                    <p className="text-sm font-semibold text-gray-700">Upload Grievance Document to Extract Complaints</p>
+                    <p className="text-xs text-gray-500">Supports PDF, DOCX, or TXT formats containing one or more complaints</p>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <textarea
+                    rows={4}
+                    placeholder="Paste complaint letter or text containing citizen grievances here..."
+                    value={pastedText}
+                    onChange={(e) => setPastedText(e.target.value)}
+                    className="w-full p-3 border border-gray-300 rounded focus:ring-2 focus:ring-gov-navy text-sm font-sans"
+                    disabled={isExtracting}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleExtractText}
+                    disabled={!pastedText.trim() || isExtracting}
+                    className="px-4 py-2 bg-gov-navy hover:bg-gov-navy-light text-white text-xs font-semibold rounded disabled:opacity-50 transition-colors"
+                  >
+                    Extract Complaints
+                  </button>
+                </div>
+              )}
+
+              {isExtracting && (
+                <div className="bg-blue-50 border border-blue-200 text-blue-800 rounded p-3 text-sm flex items-center gap-2 justify-center animate-pulse">
+                  <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-800"></span>
+                  Extracting and parsing citizen complaints from uploaded document...
+                </div>
+              )}
+
               <div className="flex flex-wrap gap-2 justify-end">
-                <button onClick={loadSampleData} className="px-4 py-2 text-sm font-medium bg-amber-100 text-amber-800 rounded hover:bg-amber-200">Use Sample Data</button>
-                <button onClick={clearAll} className="px-4 py-2 text-sm font-medium bg-gray-100 text-gray-700 rounded hover:bg-gray-200">Clear All</button>
+                <button onClick={loadSampleData} className="px-4 py-2 text-sm font-medium bg-amber-100 text-amber-800 rounded hover:bg-amber-200" disabled={isExtracting}>Use Sample Data</button>
+                <button onClick={clearAll} className="px-4 py-2 text-sm font-medium bg-gray-100 text-gray-700 rounded hover:bg-gray-200" disabled={isExtracting}>Clear All</button>
               </div>
 
               <div className="space-y-4">

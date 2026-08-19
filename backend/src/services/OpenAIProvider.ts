@@ -22,4 +22,10 @@ export class OpenAIProvider implements AIService {
   async analyzeDataset(data: any[], columns: string[], analysisType: string, customPrompt?: string): Promise<DataAnalysis> {
     throw new Error('OpenAI provider not fully implemented. Please use Mock provider.');
   }
+  async extractCommunicationMetadata(text: string): Promise<any> {
+    throw new Error('OpenAI provider not fully implemented. Please use Mock provider.');
+  }
+  async extractComplaints(text: string): Promise<Complaint[]> {
+    throw new Error('OpenAI provider not fully implemented. Please use Mock provider.');
+  }
 }

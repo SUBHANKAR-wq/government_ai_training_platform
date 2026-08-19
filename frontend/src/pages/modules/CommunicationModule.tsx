@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   FileText, Bell, List, CheckSquare, Send, Package, 
-  ChevronDown, ChevronUp, AlertCircle
+  ChevronDown, ChevronUp, AlertCircle, Upload
 } from 'lucide-react';
 import { ModuleHeader } from '../../components/common/ModuleHeader';
 import { AIProcessingIndicator } from '../../components/common/AIProcessingIndicator';
@@ -62,10 +62,49 @@ export function CommunicationModule() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [trainingMode, setTrainingMode] = useState(true);
   const [formCollapsed, setFormCollapsed] = useState(false);
+  const [isExtracting, setIsExtracting] = useState(false);
+  const [inputMethod, setInputMethod] = useState<'upload' | 'paste'>('upload');
+  const [pastedText, setPastedText] = useState('');
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
     setError(null);
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsExtracting(true);
+    setError(null);
+    try {
+      const response = await communicationAPI.extract(file);
+      setFormData(response.data);
+      toast.success('Successfully extracted details from document');
+    } catch (err: any) {
+      setError(err.response?.data?.error || 'Failed to extract meeting details from document');
+      toast.error('Extraction failed');
+    } finally {
+      setIsExtracting(false);
+    }
+  };
+
+  const handleExtractText = async () => {
+    if (!pastedText.trim()) {
+      toast.error('Please paste some text to extract');
+      return;
+    }
+    setIsExtracting(true);
+    setError(null);
+    try {
+      const response = await communicationAPI.extractText(pastedText);
+      setFormData(response.data);
+      toast.success('Successfully extracted details from pasted text');
+    } catch (err: any) {
+      setError(err.response?.data?.error || 'Failed to extract meeting details from pasted text');
+      toast.error('Extraction failed');
+    } finally {
+      setIsExtracting(false);
+    }
   };
 
   const loadSample = () => {
@@ -255,7 +294,68 @@ export function CommunicationModule() {
         </div>
         
         {!formCollapsed && (
-          <div className="p-6">
+          <div className="p-6 space-y-6">
+            {/* Input Method Selector */}
+            <div className="flex border-b border-gray-200">
+              <button 
+                type="button"
+                onClick={() => setInputMethod('upload')} 
+                className={`px-4 py-2 font-medium text-sm transition-colors ${inputMethod === 'upload' ? 'text-gov-navy border-b-2 border-gov-navy' : 'text-gray-500 hover:text-gray-700'}`}
+              >
+                Upload File
+              </button>
+              <button 
+                type="button"
+                onClick={() => setInputMethod('paste')} 
+                className={`px-4 py-2 font-medium text-sm transition-colors ${inputMethod === 'paste' ? 'text-gov-navy border-b-2 border-gov-navy' : 'text-gray-500 hover:text-gray-700'}`}
+              >
+                Paste Text
+              </button>
+            </div>
+
+            {inputMethod === 'upload' ? (
+              <div className="border-2 border-dashed border-gray-300 hover:border-gov-navy bg-gray-50 rounded-lg p-4 text-center transition-colors relative">
+                <input
+                  type="file"
+                  accept=".pdf,.docx,.txt"
+                  onChange={handleFileUpload}
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                  disabled={isExtracting}
+                />
+                <div className="flex flex-col items-center justify-center space-y-1">
+                  <Upload className="w-8 h-8 text-gray-400" />
+                  <p className="text-sm font-semibold text-gray-700">Upload Document to Auto-Fill details</p>
+                  <p className="text-xs text-gray-500">Supports PDF, DOCX, or TXT formats</p>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <textarea
+                  rows={4}
+                  placeholder="Paste your meeting notes, report, or details here..."
+                  value={pastedText}
+                  onChange={(e) => setPastedText(e.target.value)}
+                  className="w-full p-3 border border-gray-300 rounded focus:ring-2 focus:ring-gov-navy text-sm font-sans"
+                  disabled={isExtracting}
+                />
+                <button
+                  type="button"
+                  onClick={handleExtractText}
+                  disabled={!pastedText.trim() || isExtracting}
+                  className="px-4 py-2 bg-gov-navy hover:bg-gov-navy-light text-white text-xs font-semibold rounded disabled:opacity-50 transition-colors"
+                >
+                  Extract Details
+                </button>
+              </div>
+            )}
+
+            {isExtracting && (
+              <div className="bg-blue-50 border border-blue-200 text-blue-800 rounded p-3 text-sm flex items-center gap-2 justify-center animate-pulse">
+                <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-800"></span>
+                Extracting and parsing meeting parameters from uploaded document...
+              </div>
+            )}
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-4">
                 <div>

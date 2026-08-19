@@ -39,9 +39,16 @@ export function Sidebar() {
   return (
     <div className="flex flex-col h-full bg-gov-navy text-white shadow-lg">
       <div className="p-4 flex-1 overflow-y-auto">
-        <div className="mb-8 hidden lg:flex items-center gap-2">
-          <Shield className="w-8 h-8 text-gov-saffron" />
-          <span className="font-bold text-xl tracking-tight">GovAI Assistant</span>
+        <div className="mb-8 hidden lg:block">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="bg-white rounded-lg p-1.5 flex-shrink-0">
+              <img src="/aipnt-logo.png" alt="AIPNT" className="w-8 h-8 object-contain" />
+            </div>
+            <div className="min-w-0">
+              <span className="font-bold text-base text-white leading-none block">GovAI Assistant</span>
+              <span className="text-[10px] text-blue-300 leading-none block truncate">AIPNT Technologies Pvt Ltd</span>
+            </div>
+          </div>
         </div>
 
         <nav className="space-y-6">

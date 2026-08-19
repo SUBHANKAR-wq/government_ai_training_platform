@@ -69,7 +69,18 @@ interface DataPreview {
   columns: number;
   columnNames: string[];
   previewRows: any[];
-  missingValues: number;
+  missingValues: Record<string, number> | number;
+}
+
+function getTotalMissing(mv: Record<string, number> | number): number {
+  if (typeof mv === 'number') return mv;
+  return Object.values(mv).reduce((a, b) => a + b, 0);
+}
+
+function safeStr(val: unknown): string {
+  if (val === null || val === undefined) return '-';
+  if (typeof val === 'object') return JSON.stringify(val);
+  return String(val);
 }
 
 export function AnalysisModule() {
@@ -263,7 +274,7 @@ ${analysis.managementBriefing.suggestedFollowUp.map(i => '- ' + i).join('\n')}`;
                     Data Preview: {preview.fileName}
                   </h3>
                   <p className="text-sm text-gray-500 mt-1">
-                    {preview.rows} rows • {preview.columns} columns • {preview.missingValues} missing values
+                    {preview.rows} rows • {preview.columns} columns • {getTotalMissing(preview.missingValues)} missing values
                   </p>
                 </div>
               </div>
@@ -284,7 +295,7 @@ ${analysis.managementBriefing.suggestedFollowUp.map(i => '- ' + i).join('\n')}`;
                       <tr key={rIdx}>
                         {preview.columnNames.map((col, cIdx) => (
                           <td key={cIdx} className="px-4 py-2 text-gray-700 whitespace-nowrap">
-                            {row[col]?.toString() || '-'}
+                            {safeStr(row[col])}
                           </td>
                         ))}
                       </tr>
